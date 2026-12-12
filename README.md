@@ -14,8 +14,9 @@ This project exposes the Tuya RGBIC controller as a WLED-compatible network devi
 
 1. Install Python 3.14 and open PowerShell in this folder.
 2. Run `py -3.14 -m pip install -r requirements.txt`
-3. Open `tuya_wled_bridge.py` and replace `PUT_YOUR_LOCAL_KEY_HERE` with the local key already used in your `test_tuya.py` script. Do not publish that key.
-4. Run PowerShell as Administrator (port 80 is required for WLED discovery):
+3. In PowerShell, set the local key for this session (do not put it in the source or GitHub):
+   `$env:TUYA_LOCAL_KEY = "YOUR_LOCAL_KEY"`
+4. Run PowerShell as Administrator (the bridge listens on TCP port 80 and UDP port 21324):
    `py -3.14 tuya_wled_bridge.py`
 5. In SignalRGB, open Devices → WLED / Lighting Services → Add device by IP and enter the **PC's LAN IP** (not the Tuya controller IP). Link the 200-LED device to the canvas.
 
