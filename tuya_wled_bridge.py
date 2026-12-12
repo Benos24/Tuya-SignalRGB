@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Tuya RGBIC -> WLED UDP emulator -> SignalRGB
 # Tested protocol constants are based on the user's confirmed DP61 segment tests.
-import base64, json, logging, socket, threading, time, colorsys
+import base64, json, logging, socket, threading, time, colorsys, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import tinytuya
@@ -11,7 +11,7 @@ HTTP_PORT = 80
 WLED_UDP_PORT = 21324
 TUYA_IP = "192.168.11.201"
 TUYA_ID = "bf42cc113603f3039f7eex"
-TUYA_LOCAL_KEY = "-uAcjJb})b7hQAKu"
+TUYA_LOCAL_KEY = os.environ.get("TUYA_LOCAL_KEY", "")
 TUYA_VERSION = 3.3
 SEGMENTS = 20
 LED_COUNT = 200
@@ -40,7 +40,7 @@ def segment_payload(index, rgb):
 
 def connect_tuya():
     global tuya_device
-    if TUYA_LOCAL_KEY == "PUT_YOUR_LOCAL_KEY_HERE":
+    if not TUYA_LOCAL_KEY:
         raise RuntimeError("Renseigne TUYA_LOCAL_KEY dans tuya_wled_bridge.py.")
     d = tinytuya.Device(TUYA_ID, TUYA_IP, TUYA_LOCAL_KEY)
     d.set_version(TUYA_VERSION)
