@@ -139,7 +139,26 @@ class WLEDHandler(BaseHTTPRequestHandler):
         else:
             self._json({"brand":"WLED","name":"Tuya RGBIC 20 Zones"})
     def do_POST(self):
-        self._json({"success":True})
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            body = self.rfile.read(length) if length else b"{}"
+            state = json.loads(body.decode("utf-8")) if body else {}
+            colors = []
+            for seg in state.get("seg", []):
+                for color in seg.get("col", []):
+                    if isinstance(color, list) and len(color) >= 3:
+                        colors.append([int(color[0]), int(color[1]), int(color[2])])
+            if colors:
+                with latest_lock:
+                    for i in range(SEGMENTS):
+                        latest[i] = colors[min(i, len(colors) - 1)][:]
+                log.info("HTTP WLED reçu : %d couleur(s), première=%s", len(colors), colors[0])
+            else:
+                log.info("HTTP WLED POST reçu sans couleur exploitable : %s", body[:300].decode("utf-8", "replace"))
+            self._json({"success":True})
+        except Exception as e:
+            log.exception("Erreur HTTP WLED POST")
+            self._json({"success":False,"error":str(e)})
     def log_message(self, fmt, *args):
         log.debug("HTTP " + fmt, *args)
 
