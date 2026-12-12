@@ -55,12 +55,14 @@ def connect_tuya():
         log.warning("Initialisation Tuya : %s", e)
 
 def parse_wled_packet(data):
-    # WLED DNRGB: offset(2), timeout(1), reserved(1), then RGB triples.
-    # WLED DRGB: 0x02, timeout, then RGB triples.
-    if len(data) >= 4 and data[0] == 2:
+    # WLED realtime UDP: DRGB=2, DNRGB=4.
+    # DRGB: [2, timeout, RGB...]
+    # DNRGB: [4, timeout, offset_hi, offset_lo, RGB...]
+    if len(data) >= 5 and data[0] == 2:
         offset, payload = 0, data[2:]
-    elif len(data) >= 4:
-        offset, payload = (data[0] << 8) | data[1], data[4:]
+    elif len(data) >= 7 and data[0] == 4:
+        offset = (data[2] << 8) | data[3]
+        payload = data[4:]
     else:
         return
     if len(payload) < 3:
