@@ -84,6 +84,10 @@ def udp_receiver():
         try:
             data, addr = s.recvfrom(65535)
             parse_wled_packet(data)
+            if data and data[0] in (2, 4):
+                with latest_lock:
+                    snapshot = [c[:] for c in latest]
+                log.info("UDP WLED reçu de %s : type=%d, %d octets, zones 1/20=%s/%s", addr[0], data[0], len(data), snapshot[0], snapshot[-1])
         except OSError:
             break
         except Exception:
@@ -102,13 +106,13 @@ def tuya_sender():
         signature = tuple(tuple(c) for c in frame)
         if signature == last_frame:
             continue
-        last_frame = signature
         last_send = now
         try:
             with device_lock:
                 for i, color in enumerate(frame):
                     tuya_device.set_value(61, segment_payload(i, color), nowait=True)
-            log.debug("Trame envoyée : 20 zones")
+            last_frame = signature
+            log.info("DP61 transmis : 20 zones | zone 1=%s | zone 20=%s", frame[0], frame[-1])
         except Exception as e:
             log.error("Envoi DP61 échoué : %s", e)
             try:
